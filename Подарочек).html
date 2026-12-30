@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#1d1145">
+<title>Новогоднее чудо ❄️</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    width: 100%;
+    min-height: 100%;
+  }
+
+  body {
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at 50% 20%, #1d1145, #0a0418 75%);
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    overflow-x: hidden;
+    overflow-y: auto;
+    padding: max(14px, env(safe-area-inset-top)) 14px max(14px, env(safe-area-inset-bottom));
+    color: #fff;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  /* Снег */
+  .snow {
+    position: fixed;
+    top: -10px;
+    color: #fff;
+    pointer-events: none;
+    opacity: 0.85;
+    animation: fallSnow linear infinite;
+    z-index: 1;
+    text-shadow: 0 0 6px rgba(255,255,255,0.8);
+  }
+  @keyframes fallSnow {
+    to { transform: translateY(110vh) rotate(360deg); }
+  }
+
+  /* Гигантская снежинка-фон */
+  .bg-flake {
+    position: fixed;
+    font-size: 46vh;
+    color: rgba(180, 220, 255, 0.04);
+    z-index: 0;
+    animation: spinSlow 40s linear infinite;
+    user-select: none;
+    pointer-events: none;
+  }
+  @keyframes spinSlow { to { transform: rotate(360deg); } }
+
+  .card {
+    position: relative;
+    z-index: 2;
+    max-width: 520px;
+    width: 100%;
+    background: rgba(255, 255, 255, 0.06);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 28px;
+    padding: 38px 28px;
+    text-align: center;
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.55);
+    min-height: 450px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  /* Плавные переходы между вкладками */
+  .view { display: none; }
+  .view.active {
+    display: block;
+    animation: viewIn .75s cubic-bezier(.16, 1, .3, 1);
+  }
+  @keyframes viewIn {
+    from { opacity: 0; transform: translateY(18px) scale(0.97); filter: blur(4px); }
+    to   { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+  }
+
+  /* Точки-индикатор */
+  .dots {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 22px;
+  }
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.2);
+    transition: all .45s cubic-bezier(.16, 1, .3, 1);
+  }
+  .dot.active {
+    width: 24px;
+    border-radius: 5px;
+    background: linear-gradient(90deg, #5aa9ff, #ff8fc7);
+  }
+
+  .wish-emoji {
+    font-size: 66px;
+    display: inline-block;
+    animation: popIcon 1.8s ease-in-out infinite;
+  }
+  @keyframes popIcon {
+    0%, 100% { transform: scale(1) rotate(0deg); }
+    50%      { transform: scale(1.14) rotate(-6deg); }
+  }
+
+  .wish-heading {
+    margin-top: 14px;
+    font-size: 24px;
+    font-weight: 700;
+    background: linear-gradient(90deg, #fff, #a5d8ff, #ffc2e2, #fff);
+    background-size: 300% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: shimmer 4s linear infinite;
+  }
+  @keyframes shimmer { to { background-position: 300% center; } }
+
+  .wish-desc {
+    margin-top: 12px;
+    font-size: 16px;
+    line-height: 1.65;
+    color: #e8e0f8;
+  }
+
+  .big-icon {
+    font-size: 60px;
+    display: inline-block;
+    animation: beat 1.4s ease-in-out infinite;
+  }
+  @keyframes beat {
+    0%, 100% { transform: scale(1); }
+    15%      { transform: scale(1.15); }
+    30%      { transform: scale(1); }
+    45%      { transform: scale(1.1); }
+  }
+
+  h1 {
+    margin-top: 12px;
+    font-size: 24px;
+    line-height: 1.25;
+    color: #d6ecff;
+  }
+  h1 span {
+    background: linear-gradient(90deg, #fff, #a5d8ff, #ffc2e2, #fff);
+    background-size: 300% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: shimmer 4s linear infinite;
+  }
+
+  p {
+    margin-top: 14px;
+    font-size: 16px;
+    line-height: 1.7;
+    color: #e8e0f8;
+  }
+
+  .highlight { color: #ff8fc7; font-weight: 600; }
+
+  /* Кнопка с указателем-стрелкой */
+  .cta-wrap {
+    position: relative;
+    margin-top: 26px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .arrow-hint {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    animation: arrowBounce 1.3s ease-in-out infinite;
+    pointer-events: none;
+  }
+  @keyframes arrowBounce {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(8px); }
+  }
+
+  .arrow-label {
+    font-size: 14px;
+    font-weight: 700;
+    color: #ffd6e8;
+    letter-spacing: 0.4px;
+    text-shadow: 0 2px 10px rgba(255, 143, 199, 0.5);
+  }
+
+  .arrow-icon {
+    font-size: 30px;
+    line-height: 1;
+    color: #ff8fc7;
+    text-shadow: 0 0 14px rgba(255, 143, 199, 0.75);
+  }
+
+  /* Кнопки */
+  .btn-row {
+    margin-top: 8px;
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  button {
+    cursor: pointer;
+    border: none;
+    border-radius: 14px;
+    padding: 12px 22px;
+    font-size: 15px;
+    font-weight: 600;
+    touch-action: manipulation;
+    transition: transform .2s ease, box-shadow .25s ease, background .25s ease, opacity .25s ease;
+  }
+  button:active { transform: scale(0.96); }
+
+  .btn-main {
+    background: linear-gradient(135deg, #5aa9ff, #b18cff);
+    color: #fff;
+    box-shadow: 0 8px 22px rgba(110, 160, 255, 0.4);
+  }
+  .btn-main:hover { box-shadow: 0 10px 28px rgba(110, 160, 255, 0.6); }
+
+  /* Пустая кнопка без надписи */
+  .btn-empty {
+    width: 112px;
+    height: 50px;
+    padding: 0;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #ff4d8d, #ff8fc7);
+    box-shadow: 0 8px 24px rgba(255, 77, 141, 0.55);
+    animation: btnPulse 1.6s ease-in-out infinite;
+  }
+  .btn-empty:hover {
+    box-shadow: 0 12px 32px rgba(255, 77, 141, 0.75);
+  }
+  @keyframes btnPulse {
+    0%, 100% { transform: scale(1); }
+    50%      { transform: scale(1.06); }
+  }
+
+  /* Блок «Буду ждать ещё» с бесконечностями */
+  .timer-box {
+    margin-top: 20px;
+    padding: 12px;
+    border-radius: 18px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.14);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    transition: opacity .45s ease, transform .45s ease, max-height .45s ease;
+    max-height: 260px;
+    overflow: hidden;
+  }
+  .timer-box.hide {
+    opacity: 0;
+    transform: translateY(12px) scale(0.96);
+    max-height: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    border-color: transparent;
+    margin-top: 0;
+  }
+
+  .timer-title {
+    font-size: 12.5px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.65);
+    font-weight: 600;
+  }
+
+  .timer-grid {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+  }
+
+  .timer-cell {
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 12px;
+    padding: 9px 4px;
+    min-width: 0;
+  }
+  .timer-num {
+    font-size: 22px;
+    font-weight: 700;
+    color: #ff8fc7;
+    line-height: 1;
+    text-shadow: 0 0 12px rgba(255, 143, 199, 0.45);
+  }
+  .timer-label {
+    margin-top: 5px;
+    font-size: 9px;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.5);
+  }
+
+  /* Ответ «Я люблю тебя» */
+  .reply {
+    margin-top: 22px;
+    display: none;
+    animation: viewIn .6s cubic-bezier(.16, 1, .3, 1);
+  }
+  .reply.show { display: block; }
+  .reply-text {
+    font-size: 26px;
+    color: #ffd6e8;
+    font-weight: 800;
+    line-height: 1.4;
+    text-shadow: 0 0 22px rgba(255, 143, 199, 0.6);
+  }
+
+  /* Плавающие сердечки */
+  .float-heart {
+    position: fixed;
+    bottom: -40px;
+    color: rgba(255, 120, 180, 0.75);
+    pointer-events: none;
+    animation: floatUp linear infinite;
+    z-index: 1;
+  }
+  @keyframes floatUp {
+    from { transform: translateY(0) scale(0.8); opacity: 0; }
+    10%  { opacity: 0.9; }
+    to   { transform: translateY(-110vh) scale(1.3); opacity: 0; }
+  }
+
+  /* Конфетти */
+  .confetti {
+    position: fixed;
+    top: -20px;
+    width: 10px;
+    height: 16px;
+    z-index: 999;
+    pointer-events: none;
+    animation: fall linear forwards;
+  }
+  @keyframes fall {
+    to { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+  }
+
+  /* ===== Мобильная адаптация ===== */
+  @media (max-width: 600px) {
+    body {
+      align-items: flex-start;
+      padding: max(10px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom));
+    }
+
+    .card {
+      min-height: auto;
+      border-radius: 22px;
+      padding: 28px 18px;
+      margin: auto 0;
+    }
+
+    .wish-emoji { font-size: 56px; }
+    .big-icon { font-size: 52px; }
+
+    .wish-heading { font-size: 21px; }
+    h1 { font-size: 21px; }
+
+    p, .wish-desc { font-size: 15px; line-height: 1.65; }
+    p[style] { font-size: 16.5px !important; }
+
+    .arrow-label { font-size: 13px; }
+    .arrow-icon { font-size: 26px; }
+
+    .btn-main, .btn-empty {
+      min-height: 48px;
+    }
+
+    .timer-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .timer-num { font-size: 21px; }
+    .timer-label { font-size: 8.5px; }
+
+    .reply-text { font-size: 23px; }
+  }
+
+  @media (max-width: 360px) {
+    .card { padding: 24px 14px; }
+    .wish-heading, h1 { font-size: 19px; }
+    p, .wish-desc { font-size: 14px; }
+    .timer-num { font-size: 19px; }
+  }
+
+  /* Уменьшаем нагрузку от снега на слабых телефонах */
+  @media (prefers-reduced-motion: reduce) {
+    .snow, .bg-flake, .float-heart, .wish-emoji, .big-icon, .arrow-hint, .btn-empty {
+      animation: none !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+  <div class="bg-flake">❄</div>
+
+  <div class="card">
+
+    <!-- Вкладка 1 -->
+    <div class="view active" id="w0">
+      <div class="dots">
+        <div class="dot active"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+      </div>
+      <div class="wish-emoji">🎄</div>
+      <div class="wish-heading">С наступающим Новым годом!</div>
+      <div class="wish-desc">В этот праздник я хочу пожелать тебе самое главное...</div>
+      <div class="btn-row">
+        <button class="btn-main" onclick="nextWish()">Дальше →</button>
+      </div>
+    </div>
+
+    <!-- Вкладка 2 -->
+    <div class="view" id="w1">
+      <div class="dots">
+        <div class="dot"></div>
+        <div class="dot active"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+      </div>
+      <div class="wish-emoji">✨</div>
+      <div class="wish-heading">Много радости</div>
+      <div class="wish-desc">Пусть каждый день дарит тёплые моменты и улыбки, от которых светлеет на душе.</div>
+      <div class="btn-row">
+        <button class="btn-main" onclick="nextWish()">Дальше →</button>
+      </div>
+    </div>
+
+    <!-- Вкладка 3 -->
+    <div class="view" id="w2">
+      <div class="dots">
+        <div class="dot"></div>
+        <div class="dot"></div>
+        <div class="dot active"></div>
+        <div class="dot"></div>
+      </div>
+      <div class="wish-emoji">❄️</div>
+      <div class="wish-heading">Крепкого здоровья</div>
+      <div class="wish-desc">Тебе и всем твоим близким — чтобы никакие невзгоды не касались вас.</div>
+      <div class="btn-row">
+        <button class="btn-main" onclick="nextWish()">Дальше →</button>
+      </div>
+    </div>
+
+    <!-- Вкладка 4 -->
+    <div class="view" id="w3">
+      <div class="dots">
+        <div class="dot"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+        <div class="dot active"></div>
+      </div>
+      <div class="wish-emoji">🌟</div>
+      <div class="wish-heading">Исполнения мечты</div>
+      <div class="wish-desc">Самой заветной и большой — пусть этот год станет для неё волшебным.</div>
+      <div class="btn-row">
+        <button class="btn-main" onclick="goStep(2)">Дальше →</button>
+      </div>
+    </div>
+
+    <!-- Вкладка 5: Признание -->
+    <div class="view" id="step2">
+      <div class="big-icon" id="bigHeart">❤️</div>
+      <h1><span>Но главное чудо — это ты</span></h1>
+      <p>
+        Это не просто слова — это то, что я чувствую каждый день.
+        Ты стал(а) для меня <span class="highlight">самым важным человеком</span>.
+      </p>
+      <p style="margin-top:18px; font-size:19px; color:#ffb3d9; font-style:italic;">
+        И знай: <span class="highlight">я буду ждать тебя столько, сколько нужно</span>.<br>
+        Я никуда не тороплюсь — ты того стоишь.
+      </p>
+
+      <!-- Стрелка «нажми на меня» + пустая кнопка -->
+      <div class="cta-wrap" id="ctaWrap">
+        <div class="arrow-hint">
+          <span class="arrow-label">нажми на меня</span>
+          <span class="arrow-icon">↓</span>
+        </div>
+        <div class="btn-row" id="actions">
+          <button class="btn-empty" aria-label="Нажми на меня" onclick="loveClick()"></button>
+        </div>
+      </div>
+
+      <!-- «Буду ждать ещё» + бесконечность во всех ячейках -->
+      <div class="timer-box" id="timerBox">
+        <div class="timer-title">Буду ждать ещё</div>
+        <div class="timer-grid">
+          <div class="timer-cell">
+            <div class="timer-num">∞</div>
+            <div class="timer-label">лет</div>
+          </div>
+          <div class="timer-cell">
+            <div class="timer-num">∞</div>
+            <div class="timer-label">дней</div>
+          </div>
+          <div class="timer-cell">
+            <div class="timer-num">∞</div>
+            <div class="timer-label">часов</div>
+          </div>
+          <div class="timer-cell">
+            <div class="timer-num">∞</div>
+            <div class="timer-label">минут</div>
+          </div>
+          <div class="timer-cell">
+            <div class="timer-num">∞</div>
+            <div class="timer-label">секунд</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Надпись после нажатия -->
+      <div class="reply" id="reply">
+        <div class="reply-text" id="replyText">Я люблю тебя 💖</div>
+      </div>
+    </div>
+
+  </div>
+
+<script>
+  // ===== Снег =====
+  const isMobile = window.matchMedia('(max-width: 600px)').matches;
+  const snowInterval = isMobile ? 420 : 280;
+  const snowCount = isMobile ? 6 : 10;
+
+  function spawnSnow() {
+    if (document.hidden) return;
+    const s = document.createElement('div');
+    s.className = 'snow';
+    s.textContent = ['❄', '❅', '❆', '•'][Math.floor(Math.random() * 4)];
+    s.style.left = Math.random() * 100 + 'vw';
+    s.style.fontSize = (10 + Math.random() * (isMobile ? 12 : 16)) + 'px';
+    s.style.animationDuration = (6 + Math.random() * 7) + 's';
+    s.style.opacity = 0.4 + Math.random() * 0.5;
+    document.body.appendChild(s);
+    setTimeout(() => s.remove(), 14000);
+  }
+  setInterval(spawnSnow, snowInterval);
+  for (let i = 0; i < snowCount; i++) setTimeout(spawnSnow, i * 150);
+
+  // ===== Плавное переключение вкладок =====
+  let currentWish = 0;
+  const wishIds = ['w0', 'w1', 'w2', 'w3'];
+  let switching = false;
+
+  function showView(id) {
+    if (switching) return;
+    switching = true;
+    const current = document.querySelector('.view.active');
+    if (current) {
+      current.style.transition = 'opacity .28s ease, transform .28s ease';
+      current.style.opacity = '0';
+      current.style.transform = 'translateY(-10px) scale(0.98)';
+      setTimeout(() => {
+        document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+        const next = document.getElementById(id);
+        next.classList.add('active');
+        next.style.opacity = '';
+        next.style.transform = '';
+        next.style.transition = '';
+        switching = false;
+        if (window.innerWidth < 600) window.scrollTo({ top: 0, behavior: 'smooth' });
+      }, 280);
+    } else {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      switching = false;
+    }
+  }
+
+  function nextWish() {
+    if (currentWish < wishIds.length - 1) {
+      currentWish++;
+      showView(wishIds[currentWish]);
+    }
+  }
+
+  // ===== Переход к признанию =====
+  let heartsStarted = false;
+  function goStep(n) {
+    showView('step' + n);
+    if (!heartsStarted) {
+      heartsStarted = true;
+      startFloatingHearts();
+    }
+  }
+
+  // ===== Плавающие сердечки =====
+  function spawnHeart() {
+    if (document.hidden) return;
+    const heart = document.createElement('div');
+    heart.className = 'float-heart';
+    heart.textContent = ['❤️', '💖', '💗', '💕'][Math.floor(Math.random() * 4)];
+    heart.style.left = Math.random() * 100 + 'vw';
+    heart.style.fontSize = (14 + Math.random() * (isMobile ? 14 : 20)) + 'px';
+    heart.style.animationDuration = (6 + Math.random() * 6) + 's';
+    document.body.appendChild(heart);
+    setTimeout(() => heart.remove(), 13000);
+  }
+  function startFloatingHearts() {
+    setInterval(spawnHeart, isMobile ? 620 : 480);
+    const n = isMobile ? 4 : 6;
+    for (let i = 0; i < n; i++) setTimeout(spawnHeart, i * 300);
+  }
+
+  // ===== Нажатие на пустую кнопку =====
+  function loveClick() {
+    if (navigator.vibrate) navigator.vibrate(18);
+
+    const wrap = document.getElementById('ctaWrap');
+    wrap.style.transition = 'opacity .35s ease, transform .35s ease';
+    wrap.style.opacity = '0';
+    wrap.style.transform = 'scale(0.92)';
+    setTimeout(() => { wrap.style.display = 'none'; }, 350);
+
+    document.getElementById('timerBox').classList.add('hide');
+
+    document.getElementById('reply').classList.add('show');
+    document.getElementById('bigHeart').textContent = '💖';
+
+    launchConfetti();
+    playChime();
+  }
+
+  // ===== Конфетти =====
+  function launchConfetti() {
+    const count = isMobile ? 55 : 90;
+    const colors = ['#ff4d8d', '#ff8fc7', '#ffd6e8', '#c084fc', '#9cd8ff', '#fff'];
+    for (let i = 0; i < count; i++) {
+      const c = document.createElement('div');
+      c.className = 'confetti';
+      c.style.left = Math.random() * 100 + 'vw';
+      c.style.background = colors[Math.floor(Math.random() * colors.length)];
+      c.style.animationDuration = (2 + Math.random() * 2.5) + 's';
+      c.style.animationDelay = (Math.random() * 0.8) + 's';
+      c.style.transform = `rotate(${Math.random() * 360}deg)`;
+      document.body.appendChild(c);
+      setTimeout(() => c.remove(), 5500);
+    }
+  }
+
+  // ===== Звук =====
+  function playChime() {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      [523.25, 659.25, 783.99].forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0, ctx.currentTime + i * 0.12);
+        gain.gain.linearRampToValueAtTime(0.15, ctx.currentTime + i * 0.12 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.12 + 0.6);
+        osc.connect(gain).connect(ctx.destination);
+        osc.start(ctx.currentTime + i * 0.12);
+        osc.stop(ctx.currentTime + i * 0.12 + 0.65);
+      });
+    } catch (e) {}
+  }
+</script>
+
+</body>
+</html>
